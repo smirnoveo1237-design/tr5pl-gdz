@@ -107,7 +107,25 @@ TELEGRAM_BOT_USERNAME=ваш_бот
 
 3. Запустите `npm start` (бот стартует вместе с сервером) или отдельно: `npm run bot`.
 
-Бот работает через long polling — вебхуки и публичный HTTPS не нужны. Пришлите текст или фото; при необходимости добавьте предмет: `физика: ...`.
+Локально бот работает через long polling — вебхуки и публичный HTTPS не нужны. Пришлите текст или фото; при необходимости добавьте предмет: `физика: ...`.
+
+### Бот в проде: вебхук на Worker (уже настроен)
+
+На боевом стенде бот **@Tr5plGDZbot** живёт в Cloudflare Worker и принимает апдейты вебхуком: `POST /api/telegram` (в `worker/index.js`). Так бот работает круглосуточно без polling-процесса и без платного инстанса.
+
+- адрес вебхука: `https://ai-by74jj-preview.freebuff.site/api/telegram`;
+- секреты (Sites → Secrets): `TELEGRAM_BOT_TOKEN` и `TELEGRAM_WEBHOOK_SECRET` — второй приходит в заголовке `X-Telegram-Bot-Api-Secret-Token`, без него эндпоинт отдаёт 403;
+- Telegram ждёт быстрый ответ, поэтому Worker сразу отвечает 200, а решение считает в `ctx.waitUntil` и присылает `sendMessage` отдельно.
+
+Поставить/переставить вебхук вручную:
+
+```bash
+curl -X POST "https://api.telegram.org/bot$TELEGRAM_BOT_TOKEN/setWebhook" \
+  -H 'content-type: application/json' \
+  -d "{\"url\":\"https://ваш-домен/api/telegram\",\"secret_token\":\"$TELEGRAM_WEBHOOK_SECRET\",\"allowed_updates\":[\"message\",\"edited_message\"]}"
+```
+
+> На Render бот включается только при заданном `TELEGRAM_BOT_TOKEN`, и работает через long polling. Включать его одновременно с вебхуком нельзя — Telegram отдаёт такому боту 409. Если нужен бот именно на Render: задайте токен в Environment, удалите вебхук (`?url=`) и перезапустите сервис.
 
 В ответ на `/start` бот показывает inline-кнопку **Web-app** «📚 Открыть tr5pl (GDZ)» — она открывает сайт прямо внутри Telegram (Mini App) и ведёт на `PUBLIC_URL`. Вторая кнопка открывает сайт в браузере. Для кнопки нужен HTTPS-адрес; локально `PUBLIC_URL` можно указать только с туннелем (ngrok/cloudflared).
 
@@ -255,6 +273,7 @@ Chrome → Настройки → Поиск → Управление поиск
 | `POST` | `/api/solve` | `{ text, image?, subject?, grade?, textbook? }` → SSE `data: {"delta":"..."}` |
 | `POST` | `/api/textbook/find` | `{ title, authors?, year?, publisher?, grade?, subject? }` → темы, источники, confidence |
 | `POST` | `/api/textbook/find/stream` | то же, но SSE: `stage` → `result` → `sources` (ссылки догоняют позже) |
+| `POST` | `/api/telegram` | вебхук бота (только Worker), нужен заголовок `X-Telegram-Bot-Api-Secret-Token` |
 
 Ограничения: текст ≤ 8000 символов, фото ≤ ~6 МБ (data URL), 30 запросов / 10 минут на IP.
 
