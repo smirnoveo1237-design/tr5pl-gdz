@@ -1,0 +1,10 @@
+.git
+.github
+android
+scripts
+dist
+.env
+.env.*
+node_modules
+*.log
+README.md

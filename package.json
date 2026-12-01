@@ -1,0 +1,18 @@
+{
+  "name": "gdz-ai",
+  "version": "1.0.0",
+  "private": true,
+  "description": "ГДЗ AI — решебник с ИИ: сайт, Telegram-бот и Android-приложение",
+  "type": "module",
+  "engines": {
+    "node": ">=18"
+  },
+  "scripts": {
+    "start": "node server/server.js",
+    "dev": "node --watch server/server.js",
+    "bot": "node server/telegram-standalone.js",
+    "build:worker": "bun build worker/index.js --outfile dist/worker.js --format=esm --minify",
+    "icons": "python scripts/make_icons.py"
+  },
+  "license": "MIT"
+}
