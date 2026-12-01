@@ -115,7 +115,9 @@ TELEGRAM_BOT_USERNAME=ваш_бот
 
 ### Render (рекомендуется, уже настроено)
 
-Сервис **`tr5pl-gdz`** создан из репозитория `smirnoveo1237-design/tr5pl-gdz` (Blueprint `render.yaml`), регион Frankfurt, free-план. Каждый пуш в `main` пересобирает и перезапускает сервис.
+Сервис **`tr5pl-gdz`** создан из репозитория `smirnoveo1237-design/tr5pl-gdz` (Blueprint `render.yaml`), регион Frankfurt, free-план.
+
+**Автодеплой по пушу.** Сервис подключён к публичному репозиторию без GitHub App, поэтому вебхук Render не ставится: после пуша нажмите **Manual Deploy → Deploy latest commit** в панели Render. Чтобы деплой шёл сам, возьмите в Render → Settings → **Deploy Hook** ссылку и положите её в секрет репозитория `RENDER_DEPLOY_HOOK` — готовый workflow `.github/workflows/render.yml` запускается вручную и дёргает этот хук.
 
 1. Пуш в `main` (или Render → **Manual Deploy**).
 2. Build Command `echo "no build step"` (зависимостей нет), Start Command `node server/server.js`, health-check `/api/health`.
