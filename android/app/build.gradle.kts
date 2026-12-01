@@ -4,7 +4,7 @@ plugins {
 
 // Адрес сайта, который открывает приложение.
 // Переопределить: gradle assembleDebug -PgdzStartUrl=https://ваш-домен/
-val gdzStartUrl = (project.findProperty("gdzStartUrl") as String?) ?: "https://ai-by74jj-preview.freebuff.site/"
+val gdzStartUrl = (project.findProperty("gdzStartUrl") as String?) ?: "https://tr5pl-gdz.onrender.com/"
 
 android {
     namespace = "ru.gdzai.app"
@@ -14,8 +14,8 @@ android {
         applicationId = "ru.gdzai.app"
         minSdk = 24
         targetSdk = 35
-        versionCode = 2
-        versionName = "1.1.0"
+        versionCode = 3
+        versionName = "1.2.0"
         buildConfigField("String", "START_URL", "\"$gdzStartUrl\"")
     }
 

@@ -1,6 +1,6 @@
 {
-  "name": "ГДЗ AI — решение задач по фото и тексту",
-  "short_name": "ГДЗ AI",
+  "name": "tr5pl (GDZ) — решение задач по фото и тексту",
+  "short_name": "tr5pl GDZ",
   "description": "Краткий ответ, пошаговое решение и проверка. Фото или текст, 1–11 класс.",
   "lang": "ru",
   "dir": "ltr",
@@ -9,8 +9,8 @@
   "scope": "/",
   "display": "standalone",
   "orientation": "portrait-primary",
-  "background_color": "#0b1020",
-  "theme_color": "#0b1020",
+  "background_color": "#eef7ff",
+  "theme_color": "#1f7fe0",
   "categories": ["education", "productivity"],
   "icons": [
     { "src": "/icons/icon-192.png", "sizes": "192x192", "type": "image/png", "purpose": "any" },

@@ -1,10 +1,12 @@
+# Render Blueprint: https://render.com/docs/blueprint-spec
+# New → Blueprint → выберите репозиторий tr5pl-gdz.
 services:
   - type: web
-    name: gdz-ai
+    name: tr5pl-gdz
     runtime: node
     plan: free
     region: frankfurt
-    buildCommand: echo "No build step: zero dependencies"
+    buildCommand: echo "no build step: zero dependencies"
     startCommand: node server/server.js
     healthCheckPath: /api/health
     autoDeploy: true
@@ -13,6 +15,14 @@ services:
         value: 22.11.0
       - key: HOST
         value: 0.0.0.0
+      - key: PUBLIC_URL
+        value: https://tr5pl-gdz.onrender.com/
+      # Встроенный авто-пингер: сервер сам дёргает /api/health, чтобы free-инстанс
+      # не засыпал после 15 минут простоя. KEEP_ALIVE=off отключает.
+      - key: KEEP_ALIVE
+        value: "on"
+      - key: KEEP_ALIVE_INTERVAL_MS
+        value: "240000"
       - key: GROQ_API_KEY
         sync: false
       - key: GROQ_MODEL
@@ -31,5 +41,3 @@ services:
         sync: false
       - key: TELEGRAM_BOT_USERNAME
         sync: false
-      - key: PUBLIC_URL
-        value: https://ai-by74jj-preview.freebuff.site/

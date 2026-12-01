@@ -1,12 +1,13 @@
-/* ГДЗ AI service worker: precache the shell, stale-while-revalidate for static assets. */
-const VERSION = 'gdzai-v5';
+/* tr5pl (GDZ) service worker: precache the shell, stale-while-revalidate for static assets. */
+const VERSION = 'tr5pl-gdz-v6';
 const CORE = [
   '/',
   '/index.html',
-  '/styles.css?v=5',
-  '/app.js?v=5',
+  '/styles.css?v=6',
+  '/app.js?v=6',
   '/manifest.webmanifest',
   '/favicon.svg',
+  '/logo.svg',
   '/icons/icon-192.png',
   '/icons/icon-512.png',
 ];

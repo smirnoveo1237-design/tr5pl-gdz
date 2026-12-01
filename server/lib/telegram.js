@@ -12,7 +12,7 @@ export function webAppMenu(publicUrl) {
   const url = /^https:\/\//i.test(publicUrl || '') ? publicUrl : 'https://ai-by74jj-preview.freebuff.site/';
   return {
     inline_keyboard: [
-      [{ text: '📚 Открыть ГДЗ AI', web_app: { url } }],
+      [{ text: '📚 Открыть tr5pl (GDZ)', web_app: { url } }],
       [{ text: '🌐 Открыть в браузере', url }],
     ],
   };
@@ -77,7 +77,7 @@ export function startTelegramBot({ token, cfg, log = console.log, publicUrl = ''
     if (text === '/start' || text === '/help' || text === '/помощь') {
       await send(
         chatId,
-        '👋 Привет! Я ГДЗ AI — решаю домашние задания.\n\n' +
+        '👋 Привет! Я tr5pl (GDZ) — решаю домашние задания.\n\n' +
           '• Пришлите текст задачи сообщением\n' +
           '• Или отправьте фото задания\n' +
           '• Можно добавить предмет: «физика: ...»\n\n' +

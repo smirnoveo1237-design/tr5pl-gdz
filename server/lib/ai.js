@@ -49,7 +49,7 @@ export function aiConfig(env = {}) {
         model: envValue('OPENROUTER_MODEL', env) || OPENROUTER_DEFAULT,
         visionModel: envValue('OPENROUTER_VISION_MODEL', env) || OPENROUTER_VISION_DEFAULT,
         vision: true,
-        headers: { 'HTTP-Referer': 'https://ai-by74jj-preview.freebuff.site', 'X-Title': 'GDZ AI' },
+        headers: { 'HTTP-Referer': 'https://tr5pl-gdz.onrender.com', 'X-Title': 'tr5pl GDZ' },
       }),
     );
   }
@@ -88,7 +88,7 @@ export function isAiConfigured(cfg) {
   return Boolean(cfg && Array.isArray(cfg.providers) && cfg.providers.length);
 }
 
-export const SYSTEM_PROMPT = `Ты — «ГДЗ AI», опытный школьный учитель-эксперт по всем предметам (1–11 класс).
+export const SYSTEM_PROMPT = `Ты — «tr5pl (GDZ)», опытный школьный учитель-эксперт по всем предметам (1–11 класс).
 Твоя задача — решать домашние задания по тексту или фотографии.
 
 Правила ответа:

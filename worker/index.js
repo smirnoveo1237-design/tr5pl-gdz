@@ -1,5 +1,5 @@
 /**
- * Cloudflare Workers build of ГДЗ AI (static assets + AI API).
+ * Cloudflare Workers build of tr5pl (GDZ) (static assets + AI API).
  * Build: bun build worker/index.js --outfile dist/worker.js --format=esm --minify
  */
 import { aiConfig, isAiConfigured, streamSolve } from '../server/lib/ai.js';

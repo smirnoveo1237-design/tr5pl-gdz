@@ -1,4 +1,4 @@
-# ГДЗ AI — сайт, Telegram-бот и Android-приложение
+# tr5pl (GDZ) — сайт, Telegram-бот и Android-приложение
 
 Решебник нового поколения: решает домашние задания **по тексту и по фото**, объясняет шаги, проверяет ответ. Один ИИ-движок на три платформы, без единой npm-зависимости, с PWA, каталогом, поиском и кэшированием.
 
@@ -16,9 +16,13 @@ gdza/
 
 ## Живая версия
 
-Опубликованный демо-стенд (Freebuff Sites, Cloudflare Workers): **https://ai-by74jj-preview.freebuff.site**
+**Render (основной хостинг): https://tr5pl-gdz.onrender.com** — Node-сервер, полный набор API, Telegram-бот и встроенный авто-пингер, который не даёт free-инстансу заснуть.
 
-Реальный ИИ включён и проверен на живом сайте: текст решается через Groq, фото — через vision-модель OpenRouter, Gemini работает резервом. Ключи заданы в Sites → «ГДЗ AI» → Secrets и применяются при деплое. Чтобы заменить/отозвать ключ: обновить секрет в панели и передеплоить.
+Репозиторий: https://github.com/smirnoveo1237-design/tr5pl-gdz (Render собирает его автоматически при каждом пуше в `main`).
+
+Демо-стенд на Cloudflare Workers (Freebuff Sites): **https://ai-by74jj-preview.freebuff.site** — статика и API, но без Telegram-бота.
+
+Реальный ИИ включён на обоих стендах: текст решается через OpenRouter, фото — через vision-модель OpenRouter, Gemini работает резервом. Ключи лежат в переменных окружения хостинга (Render → Environment, Sites → Secrets), в браузер и в репозиторий они не попадают.
 
 Telegram-бот на Workers не работает — для него нужен Render/Docker (long polling).
 
@@ -105,20 +109,28 @@ TELEGRAM_BOT_USERNAME=ваш_бот
 
 Бот работает через long polling — вебхуки и публичный HTTPS не нужны. Пришлите текст или фото; при необходимости добавьте предмет: `физика: ...`.
 
-В ответ на `/start` бот показывает inline-кнопку **Web-app** «📚 Открыть ГДЗ AI» — она открывает сайт прямо внутри Telegram (Mini App) и ведёт на `PUBLIC_URL`. Вторая кнопка открывает сайт в браузере. Для кнопки нужен HTTPS-адрес; локально `PUBLIC_URL` можно указать только с туннелем (ngrok/cloudflared).
+В ответ на `/start` бот показывает inline-кнопку **Web-app** «📚 Открыть tr5pl (GDZ)» — она открывает сайт прямо внутри Telegram (Mini App) и ведёт на `PUBLIC_URL`. Вторая кнопка открывает сайт в браузере. Для кнопки нужен HTTPS-адрес; локально `PUBLIC_URL` можно указать только с туннелем (ngrok/cloudflared).
 
 ## Хостинг
 
-### Render (рекомендуется)
+### Render (рекомендуется, уже настроено)
 
-1. Запушьте проект в GitHub (см. ниже).
-2. Render → **New → Blueprint** → выберите репозиторий. Render прочитает `render.yaml`.
-3. В **Environment** задайте `OPENAI_API_KEY`, `TELEGRAM_BOT_TOKEN`, `TELEGRAM_BOT_USERNAME`.
-4. Готово: сервис сам собирается (`node server/server.js`, сборка не нужна) и проходит health-check `/api/health`.
+Сервис **`tr5pl-gdz`** создан из репозитория `smirnoveo1237-design/tr5pl-gdz` (Blueprint `render.yaml`), регион Frankfurt, free-план. Каждый пуш в `main` пересобирает и перезапускает сервис.
 
-Вручную: New → Web Service → Runtime **Node** → Build Command `echo ok` → Start Command `node server/server.js` → Environment `HOST=0.0.0.0`, `NODE_VERSION=22.11.0`.
+1. Пуш в `main` (или Render → **Manual Deploy**).
+2. Build Command `echo "no build step"` (зависимостей нет), Start Command `node server/server.js`, health-check `/api/health`.
+3. Ключи ИИ — Render → **Environment**: `OPENROUTER_API_KEY`, `GEMINI_API_KEY` (или `GROQ_API_KEY`), плюс `TELEGRAM_BOT_TOKEN`/`TELEGRAM_BOT_USERNAME` для бота.
 
-> Бесплатный инстанс Render засыпает без трафика — первый запрос после простоя идёт ~30–50 секунд. Бот в этом режиме тоже спит; для круглосуточного бота нужен платный инстанс или отдельный Background Worker (`node server/telegram-standalone.js`).
+**Порт и хост.** Render отдаёт порт в `PORT` (у него это 10000) и требует слушать `0.0.0.0`. Сервер сам определяет платформу по переменной `RENDER` и биндится на `0.0.0.0`; локально остаётся `127.0.0.1`.
+
+**Авто-пингер (чтобы не засыпал).** Free-инстанс Render засыпает после 15 минут без входящих запросов. Работают два пояса:
+
+- встроенный в сервер: раз в `KEEP_ALIVE_INTERVAL_MS` (по умолчанию 240 000 мс = 4 мин) он запрашивает свой `/api/health` через `PUBLIC_URL` — трафик идёт через прокси Render, поэтому простой не наступает. Отключается `KEEP_ALIVE=off`;
+- внешний: GitHub Actions workflow `.github/workflows/keepalive.yml` пингует `/api/health` каждые 10 минут — будит сервис, даже если тот всё-таки уснул. Адрес можно переопределить переменной репозитория `GDZ_URL` (Settings → Variables).
+
+Если free-лимиты Render закончатся, сервис всё равно поднимется сам при первом заходе (~50 с) — оба пингера разбудят его.
+
+Вручную: New → Web Service → Runtime **Node** → Build Command `echo ok` → Start Command `node server/server.js` → Environment `HOST=0.0.0.0`, `PUBLIC_URL=https://ваш-сервис.onrender.com/`.
 
 ### Docker (Fly.io / Railway / VPS)
 
@@ -145,7 +157,7 @@ npm run build:worker        # bun build → dist/worker.js
 cd gdza
 git init
 git add .
-git commit -m "ГДЗ AI: сайт, бот и Android-приложение"
+git commit -m "tr5pl (GDZ): сайт, бот и Android-приложение"
 git branch -M main
 git remote add origin https://github.com/ВАШ_ЛОГИН/gdz-ai.git
 git push -u origin main
@@ -153,9 +165,17 @@ git push -u origin main
 
 Секреты репозитория (Settings → Secrets → Actions): `RENDER_DEPLOY_HOOK` для workflow `Deploy to Render`.
 
+## Дизайн и бренд
+
+Бренд — **tr5pl (GDZ)**: светло-голубая тема на всех трёх платформах (сайт, PWA-манифест, Android) и фирменный знак — голубая плитка с белой страницей, галочкой и «плюсом».
+
+- `public/logo.svg` — горизонтальный логотип (знак + слово `tr5pl` + бейдж `GDZ`), `public/favicon.svg` — только знак;
+- `scripts/make_icons.py` — перерисовывает PNG-иконки PWA и launcher-иконки Android (WebP) из того же знака;
+- палитра сайта — переменные `--accent`, `--bg`, `--stroke` в начале `public/styles.css`; те же цвета в `android/app/src/main/res/values/colors.xml` и в сплэше `MainActivity.java`.
+
 ## APK
 
-Готовый файл: **`gdz-ai-1.1.0.apk`** в корне проекта — подписан debug-ключом, устанавливается на телефон сразу (разрешите установку из неизвестных источников).
+Готовый файл: **`tr5pl-gdz-1.2.0.apk`** в корне проекта (52 КБ) — подписан debug-ключом, устанавливается на телефон сразу (разрешите установку из неизвестных источников).
 
 ### Что внутри
 
@@ -169,7 +189,7 @@ git push -u origin main
 `android/build-apk.sh` собирает APK напрямую: **aapt2 → javac → d8 → zipalign → apksigner**. Нужны JDK 17, Android build-tools 35 и platform android-35; скрипт ищет их в `.toolchain/`, либо задайте `JAVA_HOME`, `BUILD_TOOLS_DIR`, `PLATFORM_DIR`.
 
 ```bash
-android/build-apk.sh                 # → gdz-ai-1.1.0.apk
+android/build-apk.sh                 # → tr5pl-gdz-1.2.0.apk
 GDZ_START_URL=https://ваш-домен/ android/build-apk.sh   # другой адрес сайта
 ```
 
@@ -208,7 +228,7 @@ gradle assembleRelease   # затем подпишите APK/AAB своим keys
 
 Chrome → Настройки → Поиск → Управление поисковыми системами → **Добавить**:
 
-- Название: `ГДЗ AI`
+- Название: `tr5pl (GDZ)`
 - Ключевое слово: `гдз`
 - URL: `https://ваш-домен/?q=%s`
 

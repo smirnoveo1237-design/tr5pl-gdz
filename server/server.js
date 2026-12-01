@@ -33,7 +33,9 @@ loadEnv();
 const cfg = aiConfig();
 const rawPort = Number(process.env.PORT || 3000);
 const PORT = Number.isInteger(rawPort) && rawPort > 0 && rawPort < 65536 ? rawPort : 3000;
-const HOST = process.env.HOST || '127.0.0.1';
+// На Render/Heroku/PaaS порт выдаёт платформа, и слушать нужно 0.0.0.0.
+const PLATFORM = Boolean(process.env.RENDER || process.env.DYNO || process.env.FLY_APP_NAME || process.env.RAILWAY_ENVIRONMENT);
+const HOST = process.env.HOST || (PLATFORM ? '0.0.0.0' : '127.0.0.1');
 const TELEGRAM_BOT_TOKEN = (process.env.TELEGRAM_BOT_TOKEN || '').trim();
 const TELEGRAM_BOT_USERNAME = (process.env.TELEGRAM_BOT_USERNAME || '').replace(/^@/, '').trim();
 
@@ -388,20 +390,58 @@ const server = http.createServer(async (req, res) => {
 server.headersTimeout = 65_000;
 server.requestTimeout = 120_000;
 
+// ---------- авто-пингер для бесплатных хостингов ----------
+// Render усыпляет free-инстанс после 15 минут без входящих запросов. Раз в
+// KEEP_ALIVE_INTERVAL_MS сервер сам дёргает свой /api/health через публичный URL —
+// запрос идёт через прокси хостинга и считается активностью.
+const PUBLIC_URL = (process.env.PUBLIC_URL || 'https://tr5pl-gdz.onrender.com/').trim();
+const KEEP_ALIVE = String(process.env.KEEP_ALIVE ?? 'on').toLowerCase() !== 'off';
+const KEEP_ALIVE_INTERVAL_MS = Math.max(60_000, Number(process.env.KEEP_ALIVE_INTERVAL_MS) || 240_000);
+
+function startKeepAlive() {
+  if (!KEEP_ALIVE || !/^https?:\/\//i.test(PUBLIC_URL)) return;
+  let target;
+  try {
+    target = new URL('api/health', PUBLIC_URL.endsWith('/') ? PUBLIC_URL : `${PUBLIC_URL}/`).toString();
+  } catch {
+    return;
+  }
+  let failures = 0;
+  const timer = setInterval(async () => {
+    try {
+      const res = await fetch(target, {
+        headers: { 'user-agent': 'tr5pl-keepalive' },
+        signal: AbortSignal.timeout(15_000),
+      });
+      if (res.ok) {
+        if (failures) console.log(`[keep-alive] снова на связи (${failures} промахов)`);
+        failures = 0;
+      } else {
+        failures += 1;
+      }
+    } catch {
+      failures += 1;
+    }
+  }, KEEP_ALIVE_INTERVAL_MS);
+  timer.unref();
+  console.log(`[keep-alive] ${target} каждые ${Math.round(KEEP_ALIVE_INTERVAL_MS / 60000)} мин`);
+}
+
 server.listen(PORT, HOST, () => {
   const address = server.address();
   const shownPort = address && typeof address === 'object' ? address.port : PORT;
-  console.log(`ГДЗ AI: http://${HOST === '0.0.0.0' ? '127.0.0.1' : HOST}:${shownPort}`);
+  console.log(`tr5pl (GDZ): http://${HOST === '0.0.0.0' ? '127.0.0.1' : HOST}:${shownPort}`);
   console.log(`ИИ: ${isAiConfigured(cfg) ? `включён (${cfg.model})` : 'демо-режим — задайте OPENAI_API_KEY'}`);
   console.log(`Telegram: ${TELEGRAM_BOT_TOKEN ? 'запускаю бота' : 'выключен'}`);
   if (TELEGRAM_BOT_TOKEN) {
     startTelegramBot({
       token: TELEGRAM_BOT_TOKEN,
       cfg,
-      publicUrl: (process.env.PUBLIC_URL || 'https://ai-by74jj-preview.freebuff.site/').trim(),
+      publicUrl: PUBLIC_URL,
       log: console.log,
     });
   }
+  startKeepAlive();
 });
 
 for (const signal of ['SIGINT', 'SIGTERM']) {

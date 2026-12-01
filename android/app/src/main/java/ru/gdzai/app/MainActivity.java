@@ -39,11 +39,13 @@ import android.widget.Toast;
  */
 public class MainActivity extends Activity {
 
-    private static final int BG = Color.parseColor("#0b1020");
-    private static final int BRAND = Color.parseColor("#7c7cff");
-    private static final int BRAND_DEEP = Color.parseColor("#4f46e5");
-    private static final int CARD = Color.parseColor("#131a33");
-    private static final int MUTED = Color.parseColor("#9aa0c3");
+    private static final int BG = Color.parseColor("#eef7ff");
+    private static final int BRAND = Color.parseColor("#1f7fe0");
+    private static final int BRAND_DEEP = Color.parseColor("#1657c4");
+    private static final int TILE_LIGHT = Color.parseColor("#4ac6f2");
+    private static final int CARD = Color.parseColor("#ffffff");
+    private static final int INK = Color.parseColor("#0f2438");
+    private static final int MUTED = Color.parseColor("#567896");
     private static final int REQ_FILE = 1001;
     private static final long EXIT_DELAY_MS = 2000L;
 
@@ -63,6 +65,13 @@ public class MainActivity extends Activity {
         super.onCreate(savedInstanceState);
         getWindow().setStatusBarColor(BG);
         getWindow().setNavigationBarColor(BG);
+        // Светлая тема: тёмные иконки системных панелей.
+        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.O) {
+            getWindow().getDecorView().setSystemUiVisibility(
+                    View.SYSTEM_UI_FLAG_LIGHT_STATUS_BAR | View.SYSTEM_UI_FLAG_LIGHT_NAVIGATION_BAR);
+        } else if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.M) {
+            getWindow().getDecorView().setSystemUiVisibility(View.SYSTEM_UI_FLAG_LIGHT_STATUS_BAR);
+        }
         if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.Q) {
             getWindow().setStatusBarContrastEnforced(false);
             getWindow().setNavigationBarContrastEnforced(false);
@@ -84,7 +93,7 @@ public class MainActivity extends Activity {
         progress.setProgress(0);
         progress.setVisibility(View.GONE);
         progress.setProgressTintList(ColorStateList.valueOf(BRAND));
-        progress.setProgressBackgroundTintList(ColorStateList.valueOf(Color.parseColor("#1b2340")));
+        progress.setProgressBackgroundTintList(ColorStateList.valueOf(Color.parseColor("#d3e6f8")));
         FrameLayout.LayoutParams progressParams = new FrameLayout.LayoutParams(
                 ViewGroup.LayoutParams.MATCH_PARENT, dp(3), Gravity.TOP);
         root.addView(progress, progressParams);
@@ -147,7 +156,7 @@ public class MainActivity extends Activity {
         settings.setSupportZoom(false);
         settings.setBuiltInZoomControls(false);
         settings.setTextZoom(100);
-        settings.setUserAgentString(settings.getUserAgentString() + " GDZAI/1.1");
+        settings.setUserAgentString(settings.getUserAgentString() + " tr5plGDZ/1.2");
         if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.O) {
             settings.setSafeBrowsingEnabled(true);
         }
@@ -228,24 +237,43 @@ public class MainActivity extends Activity {
         FrameLayout box = new FrameLayout(this);
         box.setBackground(new GradientDrawable(
                 GradientDrawable.Orientation.TL_BR,
-                new int[]{Color.parseColor("#1a2150"), BG, BG}));
+                new int[]{Color.parseColor("#d8ecff"), BG, BG}));
 
         LinearLayout column = new LinearLayout(this);
         column.setOrientation(LinearLayout.VERTICAL);
         column.setGravity(Gravity.CENTER_HORIZONTAL);
 
         TextView logo = new TextView(this);
-        logo.setText("ГДЗ AI");
+        logo.setText("tr5pl");
         logo.setTextColor(Color.WHITE);
-        logo.setTextSize(TypedValue.COMPLEX_UNIT_SP, 30);
+        logo.setTextSize(TypedValue.COMPLEX_UNIT_SP, 32);
         logo.setTypeface(Typeface.create("sans-serif-black", Typeface.BOLD));
-        logo.setLetterSpacing(0.04f);
+        logo.setLetterSpacing(0.01f);
         GradientDrawable mark = new GradientDrawable(
-                GradientDrawable.Orientation.TL_BR, new int[]{BRAND, BRAND_DEEP});
-        mark.setCornerRadius(dp(24));
+                GradientDrawable.Orientation.TL_BR, new int[]{TILE_LIGHT, BRAND, BRAND_DEEP});
+        mark.setCornerRadius(dp(22));
         logo.setBackground(mark);
-        logo.setPadding(dp(26), dp(16), dp(26), dp(16));
+        logo.setPadding(dp(30), dp(14), dp(30), dp(14));
+        logo.setShadowLayer(14f, 0f, 6f, Color.parseColor("#332187e2"));
         column.addView(logo);
+
+        TextView badge = new TextView(this);
+        badge.setText("GDZ");
+        badge.setTextColor(BRAND_DEEP);
+        badge.setTextSize(TypedValue.COMPLEX_UNIT_SP, 12);
+        badge.setTypeface(Typeface.create("sans-serif-medium", Typeface.BOLD));
+        badge.setLetterSpacing(0.16f);
+        GradientDrawable badgeBg = new GradientDrawable();
+        badgeBg.setColor(Color.parseColor("#e4f2ff"));
+        badgeBg.setStroke(dp(1), Color.parseColor("#b5d3ee"));
+        badgeBg.setCornerRadius(dp(9));
+        badge.setBackground(badgeBg);
+        badge.setPadding(dp(12), dp(5), dp(12), dp(5));
+        LinearLayout.LayoutParams badgeParams = new LinearLayout.LayoutParams(
+                ViewGroup.LayoutParams.WRAP_CONTENT, ViewGroup.LayoutParams.WRAP_CONTENT);
+        badgeParams.topMargin = dp(12);
+        badge.setLayoutParams(badgeParams);
+        column.addView(badge);
 
         TextView subtitle = new TextView(this);
         subtitle.setText("Решебник с ИИ · фото и текст");
@@ -282,8 +310,9 @@ public class MainActivity extends Activity {
         GradientDrawable card = new GradientDrawable();
         card.setColor(CARD);
         card.setCornerRadius(dp(20));
-        card.setStroke(dp(1), Color.parseColor("#26305a"));
+        card.setStroke(dp(1), Color.parseColor("#d3e6f8"));
         panel.setBackground(card);
+        panel.setElevation(dp(8));
 
         TextView emoji = new TextView(this);
         emoji.setText("📡");
@@ -292,7 +321,7 @@ public class MainActivity extends Activity {
 
         TextView title = new TextView(this);
         title.setText("Нет подключения");
-        title.setTextColor(Color.WHITE);
+        title.setTextColor(INK);
         title.setTextSize(TypedValue.COMPLEX_UNIT_SP, 20);
         title.setTypeface(Typeface.create("sans-serif-medium", Typeface.BOLD));
         LinearLayout.LayoutParams titleParams = new LinearLayout.LayoutParams(
@@ -318,9 +347,11 @@ public class MainActivity extends Activity {
         retry.setTextColor(Color.WHITE);
         retry.setTextSize(TypedValue.COMPLEX_UNIT_SP, 15);
         GradientDrawable buttonBg = new GradientDrawable(
-                GradientDrawable.Orientation.LEFT_RIGHT, new int[]{BRAND, BRAND_DEEP});
+                GradientDrawable.Orientation.LEFT_RIGHT, new int[]{BRAND, TILE_LIGHT});
         buttonBg.setCornerRadius(dp(14));
         retry.setBackground(buttonBg);
+        retry.setStateListAnimator(null);
+        retry.setElevation(0f);
         retry.setPadding(dp(28), dp(12), dp(28), dp(12));
         LinearLayout.LayoutParams retryParams = new LinearLayout.LayoutParams(
                 ViewGroup.LayoutParams.WRAP_CONTENT, ViewGroup.LayoutParams.WRAP_CONTENT);

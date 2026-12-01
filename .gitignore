@@ -21,3 +21,5 @@ Screenshot*.png
 
 .toolchain/
 android/build-manual/
+*.idsig
+nul

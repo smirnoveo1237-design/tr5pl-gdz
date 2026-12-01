@@ -27,10 +27,10 @@ BT="${BT%/}"
 PLATFORM="${PLATFORM_DIR:-$(pick "$TOOLCHAIN"/android/platforms/android-*/)}"
 PLATFORM="${PLATFORM%/}"
 
-START_URL="${GDZ_START_URL:-https://ai-by74jj-preview.freebuff.site/}"
-VERSION_CODE=2
-VERSION_NAME="1.1.0"
-OUT="${GDZ_APK_OUT:-$ROOT/gdz-ai-$VERSION_NAME.apk}"
+START_URL="${GDZ_START_URL:-https://tr5pl-gdz.onrender.com/}"
+VERSION_CODE=3
+VERSION_NAME="1.2.0"
+OUT="${GDZ_APK_OUT:-$ROOT/tr5pl-gdz-$VERSION_NAME.apk}"
 BUILD="$HERE/build-manual"
 
 die() { echo "Ошибка: $*" >&2; exit 1; }
@@ -94,14 +94,15 @@ to_win() {
 find "$HERE/app/src/main/java" "$BUILD/gen" -name '*.java' -print0 \
   | while IFS= read -r -d '' f; do to_win "$f"; echo; done > "$BUILD/sources.txt"
 [ -s "$BUILD/sources.txt" ] || die "не найдены исходники Java"
-"$JDK/bin/javac" -encoding UTF-8 -source 17 -target 17 -nowarn \
+# -g:none: без отладочной информации — dex меньше и компилируется быстрее.
+"$JDK/bin/javac" -encoding UTF-8 -source 17 -target 17 -nowarn -g:none \
   -classpath "$PLATFORM/android.jar" -d "$BUILD/classes" @"$BUILD/sources.txt" 2>&1 | grep -v 'bootstrap class path' || true
 [ -f "$BUILD/classes/ru/gdzai/app/MainActivity.class" ] || die "javac не собрал MainActivity"
 
 echo "[3/6] d8 (dex)"
 find "$BUILD/classes" -name '*.class' -print0 \
   | while IFS= read -r -d '' f; do to_win "$f"; echo; done > "$BUILD/classes.txt"
-"$D8" --lib "$PLATFORM/android.jar" --min-api 24 --output "$BUILD" @"$BUILD/classes.txt"
+"$D8" --release --lib "$PLATFORM/android.jar" --min-api 24 --output "$BUILD" @"$BUILD/classes.txt"
 [ -f "$BUILD/classes.dex" ] || die "d8 не создал classes.dex"
 
 echo "[4/6] упаковка classes.dex"
@@ -112,8 +113,8 @@ with zipfile.ZipFile(apk, 'a', zipfile.ZIP_DEFLATED) as z:
     z.write(dex, 'classes.dex')
 PY
 
-echo "[5/6] zipalign"
-"$ZIPALIGN" -f 4 "$BUILD/app-unsigned.apk" "$BUILD/app-aligned.apk"
+echo "[5/6] zipalign (-p: страничное выравнивание, быстрее mmap)"
+"$ZIPALIGN" -p -f 4 "$BUILD/app-unsigned.apk" "$BUILD/app-aligned.apk"
 
 echo "[6/6] подпись (debug keystore)"
 KS="$HERE/debug.keystore"

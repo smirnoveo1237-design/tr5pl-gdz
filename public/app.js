@@ -1,4 +1,4 @@
-/* ГДЗ AI — client app. No frameworks, no external requests. */
+/* tr5pl (GDZ) — client app. No frameworks, no external requests. */
 (() => {
   'use strict';
 
