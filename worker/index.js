@@ -183,10 +183,12 @@ export default {
       } catch {
         return json({ ok: true });
       }
-      // Telegram ждёт быстрый ответ — решаем задачу в фоне.
+      // Отвечаем Telegram не позже 50 с (его таймаут — 60 с), но само решение
+      // досылаем до ответа: в Workers фон после ответа не гарантирован.
       const work = handleTelegramUpdate(env, cfg, update).catch(() => {});
+      const timeout = new Promise((resolve) => setTimeout(resolve, 50_000));
       if (ctx && typeof ctx.waitUntil === 'function') ctx.waitUntil(work);
-      else await work;
+      await Promise.race([work, timeout]);
       return json({ ok: true });
     }
 
